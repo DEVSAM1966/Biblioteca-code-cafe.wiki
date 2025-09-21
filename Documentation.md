@@ -1,5 +1,3 @@
-# Documentation
-
 ## Language
 All project communication, code comments, and documentation must be in English.
 
