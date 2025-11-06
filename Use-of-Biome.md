@@ -27,18 +27,18 @@ This helps prevent common issues such as:
 git checkout -b feature/your-feature-name
 ```
 
-1. Write your code and follow the style guide:
+2. Write your code and follow the style guide:
 - Use single quotes (') in JavaScript/TypeScript.
 - Use 2-space indentation.
 - Avoid leaving commented or unused code.
 
-1. Validate your code with Biome:
+3. Validate your code with Biome:
 
 ```bash
 npm run format
 npm run validate
 ```
-1. Commit and push your changes:
+4. Commit and push your changes:
 
 ```bash
 git add .
