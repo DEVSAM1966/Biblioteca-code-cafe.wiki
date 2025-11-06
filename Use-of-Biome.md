@@ -24,6 +24,8 @@ This helps prevent common issues such as:
 1. Clone the repository and create a new branch:
 
 ```bash
+git checkout develop
+git pull origin develop
 git checkout -b add-your-feature-name
 ```
 
