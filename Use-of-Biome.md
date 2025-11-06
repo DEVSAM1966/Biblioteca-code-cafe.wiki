@@ -24,7 +24,7 @@ This helps prevent common issues such as:
 1. Clone the repository and create a new branch:
 
 ```bash
-git checkout -b feature/your-feature-name
+git checkout -b add-your-feature-name
 ```
 
 2. Write your code and follow the style guide:
@@ -43,7 +43,7 @@ npm run validate
 ```bash
 git add .
 git commit -m "feat: brief description of your change"
-git push origin feature/your-feature-name
+git push origin add-your-feature-name
 ```
 
 ## Automatic Validation (Pending Implementation)
