@@ -16,11 +16,14 @@ Also, in the root of the `src/documentation/` folder, there is an schemas folder
 { 
   error: <ERROR>, 
   timestamp: <TIMESTAMP>
-} ``` 
+} 
+``` 
 and 
+
 ```typescript
 { 
   value: <VALUE>, 
   timestamp: <TIMESTAMP>
-}``` 
+}
+``` 
 documentation schemas.
