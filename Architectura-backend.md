@@ -61,3 +61,49 @@ Our backend application is based on the following software:
 - **Endpoint testing:** supertest
 
 
+## CRITICAL OBSERVATIONS
+- **Duplicate validation:** Both class-validator and Joi are being used. It is advisable to unify them to avoid inconsistencies.
+- **Express 5:** Currently in beta, which implies the risk of future changes. For stable production, Express 4.x remains safer.
+- **Upload security:** Multer should be complemented with type/size validations and secure storage.
+- **Swagger stack:** Very comprehensive, but using swagger-jsdoc + swagger-parser may be redundant if validation is not automated.
+
+---
+
+## NOTE
+The stack is well oriented towards a professional backend with Prisma, Express, and TypeScript, but an audit is still pending on the following points:
+
+- Avoid redundancies in validations.
+- Review the stability of Express 5.
+- Strengthen security in uploads and implement rate limiting.
+
+
+# DIRECTORY STRUCTURE INCLUDING ENTITIES
+
+It will have the following layout. The directory names and their inclusion in the list are a proposal that may change:
+
+src/ 
+├─ controllers/     # Request/Response translation, superficial orchestration 
+├─ services/        # Business logic, rules, integrity validations 
+├─ repositories/    # Data access with Prisma, typed queries 
+├─ dtos/ 
+│ ├─ in/            # Input DTOs, validation with class-validator 
+│ └─ out/           # Output DTOs, exposure control and mappings 
+├─ models/          # Domain models (non-ORM), contracts and aggregates 
+├─ middlewares/     # Validation, auth, error handling, CORS, helmet 
+├─ errors/          # Typed errors, codes, semantic interpretation 
+├─ auth/            # JWT services, strategies, revocation, hashing 
+├─ config/          # Environment loading, constants and parameters 
+├─ documentation/   # OpenAPI schemas (paths and schemas) 
+├─ prisma/          # Schema, migrations and seed (outside dist) 
+└─ routes/          # Endpoints and middleware composition
+
+
+## Naming Convention
+At the file level, the camelCase naming convention with suffixes is used. Key points:
+
+- Files will have responsibility suffixes (`.controller.ts`, `.service.ts`, `.repository.ts`, etc.).
+- DTO files are differentiated with the suffixes `.in.dto.ts` and `.out.dto.ts`.
+- Paths and schemas are documented with the suffixes `.path.ts` and `schema.ts`.
+ 
+
+
