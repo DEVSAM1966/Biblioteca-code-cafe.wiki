@@ -260,14 +260,14 @@ This strategy demonstrates the application of **quality engineering principles**
 
 # RESPONSE STRUCTURE
 
-## Successful Response
+### Successful Response
 ```json
 {
   "data": true,
   "timestamp": "2025-12-05T22:10:00.000Z"
 }
 ```
-## Failed Response
+### Error Response
 ```json
 {
   "error": "History with id 99 not found",
@@ -290,3 +290,51 @@ This strategy demonstrates the application of **quality engineering principles**
 - **Traceability:** Each response includes a timestamp for auditing.  
 
 ---
+
+# API Documentation
+
+The documentation is generated using **Swagger/OpenAPI**, which allows endpoints, parameters, responses, and errors to be described in a standardized way.  
+
+This practice not only facilitates integration with external clients but also provides transparency and reproducibility—essential criteria in an academic environment.
+
+The documentation exposed at **/api-docs** enables any evaluator to interact with the API intuitively, verifying its functionality without needing to review the source code.
+
+## Documentation Organization
+- **src/documentation/paths/**  
+  - Defines each REST endpoint (`get-all-histories.path.ts`, `post-history.path.ts`, etc.).  
+  - Includes HTTP method, parameters, request body, and possible responses.  
+- **src/documentation/schemas/**  
+  - Defines data models and DTOs (`history-dto.schema.ts`, `create-history-dto.schema.ts`).  
+  - Ensures consistency between the API and business objects.  
+- **src/documentation/index.ts**  
+  - Centralizes all paths and schemas.  
+  - Generates the final OpenAPI object to be exposed at `/api-docs`.  
+
+## Applied Best Practices
+- **Consistency:** All endpoints documented with summary, parameters, and responses.  
+- **Clear examples:** Each endpoint includes request and response examples.  
+- **Error documentation:** Codes 400, 404, and 500 are explicitly specified.  
+- **Reusable schemas:** DTOs defined in `schemas/` are referenced across multiple endpoints.  
+- **Automation:** Documentation is automatically exposed at `/api-docs` for interactive consultation.  
+
+---
+
+# JWT Authentication
+
+Security in the backend is a fundamental pillar to protect sensitive user data and ensure system integrity. In this project, preventive measures are applied both at the application layer and at the infrastructure level.
+
+The implementation follows the classic **JWT (JSON Web Token) authentication pattern**. Below we explain how security, traceability, and defensive logic will be applied.
+
+## 1. Registration (register)
+- The user sends their data through **RegisterInDto**.  
+- It is validated that the email, national ID (DNI), and phone number do not already exist.  
+- The password is hashed using **bcrypt**.  
+- The user is created in the database.  
+- A JWT token is generated with `getAuthorization(user)`.  
+
+```javascript
+const payload = { sub: user.userId, role: user.role };
+const token = jwt.sign(payload, JWT_SECRET, { expiresIn: "1h" });
+```
+
+- This token is returned to the client and stored (normally in localStorage, sessionStorage, or cookies).
