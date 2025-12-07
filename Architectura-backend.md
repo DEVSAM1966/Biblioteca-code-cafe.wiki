@@ -99,7 +99,7 @@ graph TD
     src --> documentation["documentation/ <br/> OpenAPI schemas (paths and schemas)"]
     src --> prisma["prisma/ <br/> Schema, migrations and seed (outside dist)"]
     src --> routes["routes/ <br/> Endpoints and middleware composition"]
-```mermaid 
+```markdown 
 
 ## Naming Convention
 At the file level, the camelCase naming convention with suffixes is used. Key points:
