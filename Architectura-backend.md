@@ -81,22 +81,24 @@ The stack is well oriented towards a professional backend with Prisma, Express, 
 
 It will have the following layout. The directory names and their inclusion in the list are a proposal that may change:
 
-src/ 
-├─ controllers/     # Request/Response translation, superficial orchestration 
-├─ services/        # Business logic, rules, integrity validations 
-├─ repositories/    # Data access with Prisma, typed queries 
-├─ dtos/ 
-│ ├─ in/            # Input DTOs, validation with class-validator 
-│ └─ out/           # Output DTOs, exposure control and mappings 
-├─ models/          # Domain models (non-ORM), contracts and aggregates 
-├─ middlewares/     # Validation, auth, error handling, CORS, helmet 
-├─ errors/          # Typed errors, codes, semantic interpretation 
-├─ auth/            # JWT services, strategies, revocation, hashing 
-├─ config/          # Environment loading, constants and parameters 
-├─ documentation/   # OpenAPI schemas (paths and schemas) 
-├─ prisma/          # Schema, migrations and seed (outside dist) 
-└─ routes/          # Endpoints and middleware composition
+# Directory Structure (Mermaid Diagram)
 
+```mermaid
+graph TD
+    src --> controllers["controllers/ <br/> Request/Response translation, superficial orchestration"]
+    src --> services["services/ <br/> Business logic, rules, integrity validations"]
+    src --> repositories["repositories/ <br/> Data access with Prisma, typed queries"]
+    src --> dtos["dtos/"]
+    dtos --> in["in/ <br/> Input DTOs, validation with class-validator"]
+    dtos --> out["out/ <br/> Output DTOs, exposure control and mappings"]
+    src --> models["models/ <br/> Domain models (non-ORM), contracts and aggregates"]
+    src --> middlewares["middlewares/ <br/> Validation, auth, error handling, CORS, helmet"]
+    src --> errors["errors/ <br/> Typed errors, codes, semantic interpretation"]
+    src --> auth["auth/ <br/> JWT services, strategies, revocation, hashing"]
+    src --> config["config/ <br/> Environment loading, constants and parameters"]
+    src --> documentation["documentation/ <br/> OpenAPI schemas (paths and schemas)"]
+    src --> prisma["prisma/ <br/> Schema, migrations and seed (outside dist)"]
+    src --> routes["routes/ <br/> Endpoints and middleware composition"]
 
 ## Naming Convention
 At the file level, the camelCase naming convention with suffixes is used. Key points:
