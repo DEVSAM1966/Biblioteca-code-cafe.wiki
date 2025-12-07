@@ -257,3 +257,36 @@ Error handling has been designed to be uniform and transparent. All responses fo
 The use of **typed errors** (`NotFoundError`, `InternalServerError`) allows differentiation between expected failures and unexpected errors, facilitating both debugging and client experience.  
 
 This strategy demonstrates the application of **quality engineering principles**, where clarity and predictability are fundamental.
+
+# RESPONSE STRUCTURE
+
+## Successful Response
+```json
+{
+  "data": true,
+  "timestamp": "2025-12-05T22:10:00.000Z"
+}
+```
+## Failed Response
+```json
+{
+  "error": "History with id 99 not found",
+  "timestamp": "2025-12-05T22:10:00.000Z"
+}
+```
+
+## HTTP Codes Used
+- **200 OK** → Successful operation (e.g., GET, DELETE).  
+- **201 Created** → Resource successfully created (POST).  
+- **400 Bad Request** → Invalid request data (DTO validation failure).  
+- **404 Not Found** → Resource not found (e.g., non-existent loanId).  
+- **500 Internal Server Error** → Unexpected server error.  
+
+## Applied Best Practices
+- **Uniformity:** All responses follow the same format (`data` or `error`).  
+- **Typed errors:** Specific classes are used (`NotFoundError`, `InternalServerError`).  
+- **Clear messages:** Errors explicitly indicate which entity failed.  
+- **Security:** Internal system details or stack traces are never exposed.  
+- **Traceability:** Each response includes a timestamp for auditing.  
+
+---
