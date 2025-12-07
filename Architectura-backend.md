@@ -146,3 +146,114 @@ We also adopt the philosophy of **clean code** alongside MVC, limiting each part
 Each entity (books, authors, publishers, categories, users, loans, histories) has its own complete set across these layers. Complex validations for inputs coming from the frontend have also been implemented within **dtos/in/**.
 
 
+# LAYER DETAILS
+
+# Data Modeling
+The relational model in **MySQL** has been designed to reflect the core entities of a library: authors, publishers, categories, and books, along with users, loans, and histories.  
+
+The inclusion of entities such as **Loans** and **Histories** responds to the need for traceability: it is not enough to know which book was borrowed, but also to record the user’s feedback.
+
+Migrations managed with **Prisma** ensure that any change in the schema can be reproduced across different environments, reducing the risk of inconsistencies. This practice is fundamental in academic projects, where reproducibility and transparency are key evaluation criteria.
+
+### Applied Best Practices
+1. Auto-increment primary keys (authorId, bookId, etc.).  
+2. Foreign keys to maintain referential integrity.  
+3. **NOT NULL** constraints on mandatory fields (title, username, etc.).  
+4. Indexes on frequently searched fields (isbn, email).  
+5. Versioned migrations with Prisma to ensure reproducibility in Docker environments.
+
+---
+
+# DATA ACCESS LAYER (Repositories)
+
+Repositories encapsulate database queries. This architectural decision prevents services from depending directly on Prisma, which facilitates the future replacement of the ORM or even the database itself.  
+
+In addition, it ensures that all access operations are centralized, simplifying auditing and security control.  
+
+From an academic perspective, this layer demonstrates the application of the **principle of separation of concerns**, a fundamental concept in software engineering that guarantees maintainability and scalability.
+
+## Applied Best Practices
+- **Explicit typing:** Prisma.BatchPayload is used for delete operations, ensuring clarity in the result (count).  
+- **Use of deleteMany:** Prevents exceptions if the record does not exist and allows verification of how many were deleted.  
+- **Specific methods:** Each operation has its own method (deleteById, deleteByLoanId), avoiding ambiguity.  
+- **Naming consistency:** Methods follow the convention `actionByField` (getByLoanId, deleteById).  
+- **Strict separation:** The repository never throws custom errors; this responsibility is delegated to the service.  
+
+## Interaction Flow
+**Service → Repository → Prisma → MySQL**
+
+1. The service requests an operation (e.g., `deleteByLoanId`).  
+2. The repository executes the query using Prisma.  
+3. Prisma translates the operation into SQL and executes it in MySQL.  
+4. The result (count, entity, etc.) is returned to the service.  
+
+---
+
+# BUSINESS LAYER (Services)
+
+Services constitute the core of business logic. This is where validations, integrity rules, and defensive error handling are applied. For example, before deleting a history record, the existence of the associated loan is verified.  
+
+This approach prevents inconsistencies and ensures that operations reflect the actual rules of the library. The service layer best exemplifies the application of **defensive design patterns**, anticipating errors and guaranteeing that the system behaves consistently even when faced with unexpected inputs or adverse conditions.
+
+## Applied Best Practices
+- **Defensive checks:** `deleteResult.count` is always verified to avoid false positives.  
+- **Typed errors:** Differentiation between `NotFoundError` and `InternalServerError`.  
+- **Consistency:** Both methods (`deleteById`, `deleteByLoanId`) return a boolean, maintaining a uniform interface.  
+- **Separation of responsibilities:**  
+  - The service handles validations and errors.  
+  - The repository only executes queries.  
+- **Clear messages:** Errors explicitly indicate which entity was not found.  
+
+## Interaction Flow
+**Controller → Service → Repository → Prisma → MySQL**
+
+1. The controller invokes the service method.  
+2. The service validates parameters and applies business rules.  
+3. The service calls the repository to execute the operation.  
+4. The service interprets the result and returns a uniform value (true/false).  
+5. If an error occurs, a typed exception is thrown for the controller to handle.  
+
+---
+
+# PRESENTATION LAYER (Controllers and Routes)
+
+Controllers act as bridges between the external world and the internal logic. They do not contain business rules, but they handle parameter translation, exception capturing, and the return of uniform responses.  
+
+Routes, on the other hand, define the public interface of the API, ensuring consistency and applying validation middlewares.  
+
+This design ensures that the API is intuitive and predictable—qualities that facilitate adoption by external clients and are highly valued in academic environments where the clarity of the interface is evaluated.
+
+## Applied Best Practices
+- **Strict separation:**  
+  - Routes define endpoints.  
+  - Controllers manage the request and response.  
+  - Services contain the business logic.  
+- **Uniform responses:** Always in JSON format with `{ data: ... }` or `{ error: ... }`.  
+- **Centralized error handling:** Controllers capture typed exceptions and return appropriate HTTP codes (404, 500).  
+- **Defensive typing:** Explicit conversion of parameters (`Number(req.params.id)`).  
+- **Route consistency:** Clear differentiation between `DELETE /histories/id/:id` and `DELETE /histories/loan/:id`.  
+
+---
+
+# DTOs and Validation
+
+The use of DTOs is not a minor detail: it is a defensive strategy against invalid or malicious data. Separating input and output DTOs ensures that the system never directly exposes its internal entities, reducing the risk of information leakage and maintaining a clear contract with clients.
+
+Early validation with **class-validator** guarantees that errors are detected at the system boundary, preventing corrupted or inconsistent data from reaching deeper layers. This practice reflects a commitment to quality and security—essential values in a professional project.
+
+## Applied Best Practices
+- **Clear separation:** Input and output DTOs are never mixed.  
+- **Early validation:** Invalid data is rejected before reaching the services.  
+- **Precise error messages:** Returned to the client with appropriate HTTP codes (400 Bad Request).  
+- **Consistency:** All endpoints use DTOs, avoiding loose parameters or inconsistent responses.  
+- **Strict typing:** TypeScript is leveraged to ensure integrity at compile time.  
+
+---
+
+# Error Handling and Responses
+
+Error handling has been designed to be uniform and transparent. All responses follow a standard JSON format, with `data` or `error` fields, accompanied by clear HTTP codes (200, 201, 400, 404, 500).
+
+The use of **typed errors** (`NotFoundError`, `InternalServerError`) allows differentiation between expected failures and unexpected errors, facilitating both debugging and client experience.  
+
+This strategy demonstrates the application of **quality engineering principles**, where clarity and predictability are fundamental.
