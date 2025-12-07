@@ -21,3 +21,43 @@ Our backend application is based on the following software:
 - **Biome** to ensure a uniform and standard format for the generated code.
 
 
+# INSTALLED LIBRARIES
+
+## Core / Infrastructure
+- **express** → Main framework for the HTTP server and routes.
+- **typescript / ts-node / ts-node-dev** → Strongly typed language and runtime for development.
+- **reflect-metadata** → Support for decorators in TypeScript.
+- **dotenv** → Environment variable management.
+- **mysql2** → Driver for connecting to MySQL.
+- **@prisma/client / prisma** → ORM and CLI for database management.
+- **@biomejs/biome** → Modern linter and formatter.
+
+## Security
+- **bcrypt** → Password hashing.
+- **jsonwebtoken** → Generation and validation of JWT tokens.  
+  *(associated types: @types/bcrypt, @types/jsonwebtoken)*
+
+## Validation and Transformation
+- **class-validator** → Declarative validation using decorators.
+- **class-transformer** → Object transformation (DTOs).
+- **class-validator-jsonschema** → JSON schema generation from validations.
+- **joi** → Alternative, more flexible validation library.
+
+## File Management
+- **multer** → Middleware for file uploads (e.g., images).  
+  *(associated types: @types/multer)*
+
+## Documentation / API
+- **swagger-jsdoc** → Generates OpenAPI specifications from JSDoc.
+- **swagger-ui-express** → Interactive UI for API documentation.
+- **@apidevtools/swagger-parser** → Validation and parsing of OpenAPI specifications.  
+  *(associated types: @types/swagger-jsdoc, @types/swagger-ui-express)*
+
+## Types and Development Utilities
+- **@types/express, @types/bcryptjs, @types/jsonwebtoken, @types/multer, @types/swagger-jsdoc, @types/swagger-ui-express** → Type definitions for working with libraries in TypeScript.
+
+## Testing (optional)
+- **Testing framework:** jest, ts-jest  
+- **Endpoint testing:** supertest
+
+
