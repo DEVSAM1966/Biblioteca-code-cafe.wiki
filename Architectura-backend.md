@@ -99,9 +99,9 @@ graph TD
     src --> documentation["documentation/ <br/> OpenAPI schemas (paths and schemas)"]
     src --> prisma["prisma/ <br/> Schema, migrations and seed (outside dist)"]
     src --> routes["routes/ <br/> Endpoints and middleware composition"]
-```markdown 
+ 
 
-## Naming Convention
+Naming Convention
 At the file level, the camelCase naming convention with suffixes is used. Key points:
 
 - Files will have responsibility suffixes (`.controller.ts`, `.service.ts`, `.repository.ts`, etc.).
