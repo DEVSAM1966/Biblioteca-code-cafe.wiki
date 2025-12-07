@@ -101,12 +101,48 @@ graph TD
     src --> routes["routes/ <br/> Endpoints and middleware composition"]
  ```
 
-Naming Convention
+##Naming Convention
 At the file level, the camelCase naming convention with suffixes is used. Key points:
 
 - Files will have responsibility suffixes (`.controller.ts`, `.service.ts`, `.repository.ts`, etc.).
 - DTO files are differentiated with the suffixes `.in.dto.ts` and `.out.dto.ts`.
 - Paths and schemas are documented with the suffixes `.path.ts` and `schema.ts`.
  
+
+
+# DESIGN PATTERN
+
+To implement the backend, we will employ the **MVC pattern** adapted to REST services (Model-View-Controller), separating each layer according to the functions defined in this pattern.
+
+This decision is not merely formal; it responds to the need to minimize coupling, facilitate unit testing, and allow component substitution without impacting the rest of the system.
+
+The flow of a request reflects this philosophy: a client invokes a route, the controller translates the request and delegates to a service, which applies business rules and queries the repository, which finally interacts with Prisma and the MySQL database. Each layer adds specific value: early validation, application of business rules, secure data access, and uniform response.
+
+This design ensures that the system is predictable, reliable, and extensible—essential qualities in an academic environment where evaluation considers not only functionality but also the quality of the engineering applied.
+
+Since we have separated the application into two parts, the MVC pattern is structured as follows:
+
+- **Backend:** Responsible for the Model and Controller layers.  
+- **Frontend:** Implements the View layer.
+
+We also adopt the philosophy of **clean code** alongside MVC, limiting each part to a very specific function, detailed below:
+
+- **controllers/**: Receive HTTP requests, delegate to services. They do not contain business logic.  
+- **services/**: Implement business logic and rules. Orchestrate repositories and validations.  
+- **repositories/**: Encapsulate data access through Prisma. Isolate persistence from the rest of the system and never contain business logic.  
+- **dtos/in-out/**: Separate inputs (`in.dto`) and outputs (`out.dto`).  
+  - **in/**: Validate and transform input data.  
+  - **out/**: Format the response sent to the client.  
+- **routes/**: Define REST endpoints, apply validation middlewares, and link to controllers.  
+- **middlewares/**: Authentication, DTO validation, error handling, file uploads.  
+- **configuration/**: Configuration for Prisma, JWT, and environment variables.  
+- **models/**: Auxiliary types and interfaces (non-ORM).  
+- **utilities/**: Support functions (logs, file handling).  
+- **uploads/**: Folder to store images.  
+- **prisma/**: Define entities (authors, books, users, loans, histories, etc.), seed scripts. Manage relationships and integrity constraints.  
+- **app.ts / server.ts**: Express configuration and startup.  
+- **documentation/**: Contains request/response documentation for each endpoint, implemented with Swagger/OpenAPI.
+
+Each entity (books, authors, publishers, categories, users, loans, histories) has its own complete set across these layers. Complex validations for inputs coming from the frontend have also been implemented within **dtos/in/**.
 
 
