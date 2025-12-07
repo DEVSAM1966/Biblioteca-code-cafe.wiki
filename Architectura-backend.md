@@ -393,7 +393,93 @@ Specific roles are implemented to control access to each endpoint according to b
 
 The following specifications have been applied:
 
-- Add a **role system** (`admin`, `user`, `support`) within the `users` entity.  
+- Add a **role system** (`ADMIN`, `USER`, `SUPPORT`) within the `users` entity.  
 - Define a `UserRole` entity as an **enum** (not at the database level) with values `admin`, `support`, `user`.  
 - Implement `role.middleware.ts` to protect routes according to permissions.  
 - Restrict access to endpoints based on role type.  
+
+---
+
+# TESTING
+Testing ensures the quality, reliability, and maintainability of the backend. It is applied at different levels to validate both the business logic and the integration with the database and exposed endpoints.
+
+In this project, **black-box testing** has been applied, evaluating input data for each endpoint and reviewing the output returned.
+
+- Validation per endpoint.  
+- Applying diverse sets of input data to provoke errors.  
+- Evaluating the output and checking if it matches expectations.  
+- Verifying results at the database level.  
+
+Additionally, to guarantee the internal logic of the application, **white-box testing** has been performed:
+
+- Validation at the endpoint and method level.  
+- Evaluating the source code, especially in the most critical parts.  
+- Assessing the internal structure (integration between layers), software design.  
+- Source code validation through concrete unit tests in the most problematic methods.  
+
+All these tests have been carried out manually using **Visual Studio Code** and **Postman**.  
+
+No testing libraries such as **Jest, Mocha, or Supertest** have been used.  
+
+---
+
+# DESIGN IMPROVEMENTS
+As a future proposal, several improvements are specified to strengthen the design of this architecture:
+
+## Logging and Auditing
+Enhance the current logging and monitoring system, allowing real-time observation of backend behavior, error detection, and performance metrics analysis. This is essential to ensure traceability and stability in production.
+
+- Integrate **winston** or **pino** in `utils/logger.ts` for structured logs in JSON format. At the log level, the following should be recorded:  
+  - **info:** successful operations (e.g., loan creation).  
+  - **warn:** anomalous but non-critical situations.  
+  - **error:** failures in services or repositories.  
+  - **debug:** detailed information for development.  
+- Record key events: login, loans, data modifications.  
+- Possible integration into a new entity for auditing.  
+
+## Global Error Handling
+- Implement `error.middleware.ts` with custom typing using `AppError`, `ValidationError`.  
+
+It is certain that some of these proposals will be implemented at some point in the backend software design. These proposals may be partially or fully modified.  
+
+---
+
+# PRODUCTION MONITORING
+Recommended tools for monitoring management include:
+
+- **Prometheus + Grafana:** performance metrics and dashboards.  
+- **ELK Stack (Elasticsearch, Logstash, Kibana):** advanced log analysis.  
+- **Docker healthchecks:** automatic verification of container status.  
+
+Metrics recommended for monitoring:  
+- Endpoint latency.  
+- Number of requests per minute.  
+- Collect errors by type (400, 404, 500).  
+- CPU and memory usage in containers.  
+- Status and other metrics of the MySQL database.  
+
+---
+
+# PRODUCTION DEPLOYMENT
+After evaluating backend deployment in free environments such as **Render** and **Railway**, and considering the complexity and size of our project, we believe it is better to contract a shared VPS as powerful as possible at a very affordable price.
+
+The chosen VPS provider is **Hostinger**, with the following prices as of 20/10/2025 (see [www.hostinger.com](https://www.hostinger.com)):
+
+### KVM 2
+- Price: €6.99/month × 24 months / €8.49/month × 12 months / €9.99/month × 1 month.  
+- 2 vCPU cores  
+- 8 GB RAM  
+- 100 GB NVMe Disk  
+- 8 TB bandwidth  
+- OS: Ubuntu  
+- Installed: n8n, Docker, OpenLiteSpeed, and Node.js  
+
+### KVM 4
+- Price: €9.99/month × 24 months / €12.99/month × 12 months / €19.99/month × 1 month.  
+- 4 vCPU cores  
+- 16 GB RAM  
+- 200 GB NVMe Disk  
+- 16 TB bandwidth  
+- OS: Ubuntu  
+
+Additionally, the domain **codigojava.com** has been purchased from **DonDominio** to host personal projects.  
