@@ -331,10 +331,69 @@ The implementation follows the classic **JWT (JSON Web Token) authentication pat
 - The password is hashed using **bcrypt**.  
 - The user is created in the database.  
 - A JWT token is generated with `getAuthorization(user)`.  
-
 ```javascript
 const payload = { sub: user.userId, role: user.role };
 const token = jwt.sign(payload, JWT_SECRET, { expiresIn: "1h" });
 ```
-
 - This token is returned to the client and stored (normally in localStorage, sessionStorage, or cookies).
+
+## 2. Login
+- The user sends email and password.  
+- The user is searched in the database.  
+- It is validated that the user is active (`userDrop === false`).  
+- The password is compared using `bcrypt.compare`.  
+- If everything is correct, a JWT token is generated and returned.  
+
+## 3. Protected Access (authMiddleware)
+- For each protected request, the client must send the token in the header.  
+```javascript
+Authorization: Bearer <token>
+```
+- The middleware extracts the token with `getTokenFrom(request)` and verifies:  
+  - That the scheme is **Bearer**.  
+  - That the token exists.  
+- Then the token is validated with `jwt.verify(token, JWT_SECRET)`:  
+  - If the token is expired → **TokenExpiredError**.  
+  - If the token is malformed → **JsonWebTokenError**.  
+  - If the payload does not contain `sub` or `role` → **UnauthorizedError**.  
+- If everything is correct, it is assigned.  
+
+## Where is the token stored?
+
+That depends on the client. In a typical **SPA (Single Page Application)**:
+# Token Storage Methods
+
+| Method              | Pros                          | Cons                                         |
+|---------------------|-------------------------------|----------------------------------------------|
+| **localStorage**    | Easy to use                   | Vulnerable to XSS                            |
+| **sessionStorage**  | Cleared when the tab is closed | Also vulnerable to XSS                       |
+| **Cookies (HTTP-only)** | More secure against XSS       | Requires defensive CORS and CSRF configuration |
+
+# Additional Suggested Security
+- Validate the token in the backend on every request (already implemented).  
+- Always use **HTTPS**.  
+- Add traceability (`console.warn`) for authentication errors.  
+- Implement **refresh tokens** if the system requires long sessions.  
+
+---
+
+# Other Validations
+In addition to authenticating users with JWT, the application also implements other security measures detailed below:
+
+- Use of **DTOs with class-validator** to validate parameters and payloads.  
+- Immediate rejection of invalid data with **400 Bad Request** responses.  
+- Explicit type conversion (`Number(req.params.id)`) to prevent injections.  
+
+There is typed error handling (`NotFoundError`, `InternalServerError`, etc.), ensuring that internal traces or sensitive details are never exposed in responses. Errors are clear and specific.
+
+---
+
+# Role and Permission Management
+Specific roles are implemented to control access to each endpoint according to business logic.  
+
+The following specifications have been applied:
+
+- Add a **role system** (`admin`, `user`, `support`) within the `users` entity.  
+- Define a `UserRole` entity as an **enum** (not at the database level) with values `admin`, `support`, `user`.  
+- Implement `role.middleware.ts` to protect routes according to permissions.  
+- Restrict access to endpoints based on role type.  
