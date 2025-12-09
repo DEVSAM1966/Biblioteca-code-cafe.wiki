@@ -319,7 +319,7 @@ The documentation exposed at **/api-docs** enables any evaluator to interact wit
 
 ---
 
-# JWT Authentication
+# JWT AUTHENTICATION.
 
 Security in the backend is a fundamental pillar to protect sensitive user data and ensure system integrity. In this project, preventive measures are applied both at the application layer and at the infrastructure level.
 
