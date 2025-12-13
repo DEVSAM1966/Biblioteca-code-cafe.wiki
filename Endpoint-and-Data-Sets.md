@@ -1176,3 +1176,94 @@
 
 ---
 
+## Auth Endpoints and Roles
+
+### Summary of Endpoints and Permissions
+
+| Endpoint            | USER | SUPPORT | ADMIN | Applied Validations       |
+|---------------------|------|---------|-------|---------------------------|
+| POST /auth/register | ✖️   | ✖️      | ✖️    | RegisterUserDto (body)    |
+| POST /auth/login    | ✔️   | ✔️      | ✔️    | LoginUserDto (body)       |
+| POST /auth/refresh  | ✔️   | ✔️      | ✔️    | RefreshTokenDto (body)    |
+| POST /auth/logout   | ✔️   | ✔️      | ✔️    | LogoutUserDto (body)      |
+
+---
+
+### Public Routes Free of Authentication (access without authorization or roles)
+
+- **POST** `http://localhost:9800/auth/register`  
+  **Roles:** Public (no token)  
+  Creates a new user with default role **USER**.  
+  **Note:** This action is open, but only standard users can be created; registering SUPPORT or ADMIN is not allowed here.
+
+  **Dataset (successful case):**  
+  - **Input (RegisterDto):**
+    ```typescript
+    {
+      dni: string,
+      address?: string,
+      city?: string,
+      province?: string,
+      postalCode?: string,
+      country?: string,
+      phone: string,
+      email: string,
+      password: string,
+      fullname: string
+    }
+    ```
+  - **Output (SignDto):**
+    ```typescript
+    {
+      user: UserDto,
+      authorization: string
+    }
+    ```
+
+---
+
+### Private Routes for Registered Users (JWT token required)
+
+- **POST** `http://localhost:9800/auth/login`  
+  **Roles:** USER, SUPPORT, ADMIN  
+  Log in and obtain a JWT token.  
+  **Note:** All roles can authenticate with their credentials.
+
+  **Dataset (successful case):**  
+  - **Input (LoginDto):**
+    ```typescript
+    {
+      email: string,
+      password: string
+    }
+    ```
+  - **Output (SignDto):**
+    ```typescript
+    {
+      user: UserDto,
+      authorization: string
+    }
+    ```
+
+- **POST** `http://localhost:9800/auth/refresh`  
+  **Roles:** USER, SUPPORT, ADMIN  
+  Renew JWT token using a valid refresh token.  
+  **Note:** Ensures session continuity without requiring re-login.
+
+  **Dataset (successful case):**  
+  - **Input:** —  
+  - **Output (SignDto):**
+    ```typescript
+    {
+      user: UserDto,
+      authorization: string
+    }
+    ```
+
+- **POST** `http://localhost:9800/auth/logout`  
+  **Roles:** USER, SUPPORT, ADMIN  
+  Log out and invalidate the refresh token.
+
+  **Dataset (successful case):**  
+  - **Input:** —  
+  - **Output:** `true` (boolean)
