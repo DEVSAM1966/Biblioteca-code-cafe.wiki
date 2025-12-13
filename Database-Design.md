@@ -299,8 +299,40 @@ CREATE TABLE histories (
 
 At this point we detail how to build the Docker container that will host the **MySQL engine**, the schema, DML, and dataset.
 
----
 
 ## File Structure
 
-/biblioteca-code-cafe/ ├── docker-compose.yml └── init.sql
+/biblioteca-code-cafe/ 
+├── docker-compose.yml 
+└── init.sql
+
+# Activating the Docker Container
+
+You must have **Docker Desktop** installed for Windows environments.  
+For Linux environments, please consult ChatGPT on how to install the appropriate version.
+
+---
+
+## Steps to Activate the Container
+
+From a terminal or CMD, navigate to the project working directory and run:
+
+```bash
+docker-compose up
+```
+# Clarifications
+
+When paying attention to how certain entities and fields of the **biblio_code_cafe** schema have been designed, the reasons are as follows:
+
+- **Entity: books, field authors**  
+  The `authors` field will contain the additional authors of a work, while `author_id` will only store the identifier of the main author.  
+  If there is only one author (in most cases), the `authors` field will remain empty.  
+  The reason for this solution is to avoid adding complexity to the **books** entity.
+
+- **Entity: categories**  
+  Each record will contain a primary category and a sub-category in order to avoid having multiple entities to represent this reality.  
+  The responsibility of correct input lies with the person entering the data (the primary category may appear repeated across multiple entries).  
+  The purpose, as always, is to avoid complexity in the application design.
+
+- **Pending tasks**  
+  Files still need to be created and tested to ensure everything works correctly, which may imply last-minute changes.
