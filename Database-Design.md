@@ -105,7 +105,7 @@ We provide in detail the attributes and fields that compose each entity.
 
 ---
 
-## Histories
+## Histories (*)
 
 | Attribute             | Type        | Description                                                             |
 |-----------------------|-------------|-------------------------------------------------------------------------|
@@ -129,3 +129,11 @@ However, including these fields would not comply with entity normalization due t
 With **loan_id** we can access the **Loans** entity and obtain both **isbn** and **user_id**, and with these values we can then access the **Books** and **Users** entities.  
 
 In this way, relational entity normalization is properly fulfilled.
+
+---
+
+# Relationships Between Tables
+
+Below we present the relationships that exist among the entities that form the schema, represented through the following **Chen diagram**.
+
+<img width="736" height="535" alt="image" src="https://github.com/user-attachments/assets/9a9bb1a3-629f-4b2c-89f9-9f68dda80192" />
