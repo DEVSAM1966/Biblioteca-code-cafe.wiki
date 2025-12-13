@@ -117,3 +117,15 @@ We provide in detail the attributes and fields that compose each entity.
 ---
 
 **Note:** The fields marked in bold are important as they imply relationships between entities.
+
+---
+
+## (*) Entity: Histories
+
+It was considered to include the fields **user_id** (unique identifier of Users) and **isbn** (unique identifier of Books).  
+
+However, including these fields would not comply with entity normalization due to duplication of values, since these values can be obtained from the field **loan_id** (unique identifier of Loans).  
+
+With **loan_id** we can access the **Loans** entity and obtain both **isbn** and **user_id**, and with these values we can then access the **Books** and **Users** entities.  
+
+In this way, relational entity normalization is properly fulfilled.
