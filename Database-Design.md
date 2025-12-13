@@ -138,7 +138,7 @@ Below we present the relationships that exist among the entities that form the s
 
 <table>
   <tr>
-    <td style="border:2px solid black; padding:10px;">
+    <td style="border:5px solid black; padding:10px;">
 <img width="736" height="535" alt="image" src="https://github.com/user-attachments/assets/9a9bb1a3-629f-4b2c-89f9-9f68dda80192" />
     </td>
   </tr>
