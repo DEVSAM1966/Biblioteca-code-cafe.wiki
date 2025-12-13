@@ -200,6 +200,8 @@
     }]
     ```
 
+### Administrative Routes (CRUD, JWT token required)
+
 - **POST** `http://localhost:9800/books`  
   **Roles:** ADMIN, SUPPORT  
   Creation of a new book.
@@ -311,6 +313,8 @@
   - **Input:** Parameter `{ isbn: string }`  
   - **Output:** `true` (boolean)
 
+---
+
 
 ## Authors Endpoints and Roles
 
@@ -420,3 +424,282 @@
   **Dataset (successful case):**  
   - **Input:** Parameter `{ id: number }`  
   - **Output:** `true` (boolean)
+
+---
+
+
+## Publishers Endpoints and Roles
+
+### Summary of Endpoints and Permissions
+
+| Endpoint                  | USER | SUPPORT | ADMIN | Applied Validations                               |
+|---------------------------|------|---------|-------|---------------------------------------------------|
+| GET /publishers/id/:id    | ✔️   | ✔️      | ✔️    | PublisherIdParamDto (params)                      |
+| GET /publishers/name/:name| ✔️   | ✔️      | ✔️    | PublisherNameDto (params)                         |
+| GET /publishers/          | ✔️   | ✔️      | ✔️    | —                                                 |
+| POST /publishers/         | ✖️   | ✔️      | ✔️    | CreatePublisherDto (body)                         |
+| PUT /publishers/id/:id    | ✖️   | ✔️      | ✔️    | PublisherIdParamDto (params), UpdatePublisherDto (body) |
+| DELETE /publishers/id/:id | ✖️   | ✖️      | ✔️    | PublisherIdParamDto (params)                      |
+
+---
+
+### Private Routes for Registered Users (JWT token required)
+
+- **GET** `http://localhost:9800/publishers/id/:id`  
+  **Roles:** ADMIN, SUPPORT, USER  
+  Retrieve publisher data by ID.
+
+  **Dataset (successful case):**  
+  - **Input:** Params `{ id: number }`  
+  - **Output (PublisherDto):**
+    ```typescript
+    {
+      publisherId: number,
+      namePublisher: string,
+      address?: string | null,
+      province?: string | null,
+      postalCode?: string | null,
+      country?: string | null,
+      phone?: string | null,
+      notes?: string | null
+    }
+    ```
+
+- **GET** `http://localhost:9800/publishers/name/:name`  
+  **Roles:** ADMIN, SUPPORT, USER  
+  Retrieve publisher data by name (multiple results may appear depending on the supplied string).
+
+  **Dataset (successful case):**  
+  - **Input:** Params `{ name: string }`  
+  - **Output (PublisherDto):**
+    ```typescript
+    {
+      publisherId: number,
+      namePublisher: string,
+      address?: string | null,
+      province?: string | null,
+      postalCode?: string | null,
+      country?: string | null,
+      phone?: string | null,
+      notes?: string | null
+    }
+    ```
+
+- **GET** `http://localhost:9800/publishers/`  
+  **Roles:** ADMIN, SUPPORT, USER  
+  Retrieve the complete list of publishers existing in the database.
+
+  **Dataset (successful case):**  
+  - **Input:** —  
+  - **Output (PublisherDto[]):**
+    ```typescript
+    [{
+      publisherId: number,
+      namePublisher: string,
+      address?: string | null,
+      province?: string | null,
+      postalCode?: string | null,
+      country?: string | null,
+      phone?: string | null,
+      notes?: string | null
+    }]
+    ```
+
+---
+
+### Private Routes for Library Staff
+
+- **POST** `http://localhost:9800/publishers/`  
+  **Roles:** ADMIN, SUPPORT  
+  Create a new publisher.
+
+  **Dataset (successful case):**  
+  - **Input (CreatePublisherDto):**
+    ```typescript
+    {
+      publisherId: number,
+      namePublisher: string,
+      address?: string,
+      city?: string,
+      province?: string,
+      postalCode?: string,
+      country?: string,
+      phone?: string,
+      notes?: string
+    }
+    ```
+  - **Output (PublisherDto):**
+    ```typescript
+    {
+      publisherId: number,
+      namePublisher: string,
+      address?: string | null,
+      province?: string | null,
+      postalCode?: string | null,
+      country?: string | null,
+      phone?: string | null,
+      notes?: string | null
+    }
+    ```
+
+- **PUT** `http://localhost:9800/publishers/id/:id`  
+  **Roles:** ADMIN, SUPPORT  
+  Update publisher data by ID.
+
+  **Dataset (successful case):**  
+  - **Input:** Parameter `{ id: number }` + Body:
+    ```typescript
+    {
+      namePublisher?: string,
+      address?: string | null,
+      city?: string | null,
+      province?: string | null,
+      postalCode?: string | null,
+      country?: string | null,
+      phone?: string | null,
+      notes?: string | null
+    }
+    ```
+  - **Output (PublisherDto):**
+    ```typescript
+    {
+      publisherId: number,
+      namePublisher: string,
+      address?: string | null,
+      city?: string | null,
+      province?: string | null,
+      postalCode?: string | null,
+      country?: string | null,
+      phone?: string | null,
+      notes?: string | null
+    }
+    ```
+
+- **DELETE** `http://localhost:9800/publishers/id/:id`  
+  **Roles:** ADMIN  
+  Permanently delete a publisher by ID.
+
+  **Dataset (successful case):**  
+  - **Input:** Parameter `{ id: number }`  
+  - **Output:** `true` (boolean)
+
+---
+
+## Categories Endpoints and Roles
+
+### Summary of Endpoints and Permissions
+
+| Endpoint                  | USER | SUPPORT | ADMIN | Applied Validations                               |
+|---------------------------|------|---------|-------|---------------------------------------------------|
+| GET /categories/id/:id    | ✔️   | ✔️      | ✔️    | CategoryIdParamDto (params)                       |
+| GET /categories/          | ✔️   | ✔️      | ✔️    | —                                                 |
+| GET /categories/name/:name| ✔️   | ✔️      | ✔️    | CategoryNameDto (params)                          |
+| POST /categories/         | ✖️   | ✔️      | ✔️    | CreateCategoryDto (body)                          |
+| PUT /categories/id/:id    | ✖️   | ✔️      | ✔️    | CategoryIdParamDto (params), UpdateCategoryDto (body) |
+| DELETE /categories/id/:id | ✖️   | ✖️      | ✔️    | CategoryIdParamDto (params)                       |
+
+---
+
+### Private Routes for Registered Users (JWT token required)
+
+- **GET** `http://localhost:9800/categories/id/:id`  
+  **Roles:** ADMIN, SUPPORT, USER  
+  Retrieve a specific category by its identifier.
+
+  **Dataset (successful case):**  
+  - **Input:** Params `{ id: number }`  
+  - **Output (CategoryDto):**
+    ```typescript
+    {
+      categoryId: number,
+      nameCategory: string,
+      subtopicCategory?: string | null
+    }
+    ```
+
+- **GET** `http://localhost:9800/categories/`  
+  **Roles:** ADMIN, SUPPORT, USER  
+  Retrieve a list of all categories.
+
+  **Dataset (successful case):**  
+  - **Input:** —  
+  - **Output (CategoryDto[]):**
+    ```typescript
+    [{
+      categoryId: number,
+      nameCategory: string,
+      subtopicCategory?: string | null
+    }]
+    ```
+
+- **GET** `http://localhost:9800/categories/name/:name`  
+  **Roles:** ADMIN, SUPPORT, USER  
+  Retrieve one or more categories by name.
+
+  **Dataset (successful case):**  
+  - **Input:** Params `{ name: string }`  
+  - **Output (CategoryDto):**
+    ```typescript
+    {
+      categoryId: number,
+      nameCategory: string,
+      subtopicCategory?: string | null
+    }
+    ```
+
+---
+
+## Private Routes for Library Staff
+
+- **POST** `http://localhost:9800/categories/`  
+  **Roles:** ADMIN, SUPPORT  
+  Create a new category.
+
+  **Dataset (successful case):**  
+  - **Input (CreateCategoryDto):**
+    ```typescript
+    {
+      nameCategory: string,
+      subtopicCategory?: string
+    }
+    ```
+  - **Output (CategoryDto):**
+    ```typescript
+    {
+      categoryId: number,
+      nameCategory: string,
+      subtopicCategory?: string | null
+    }
+    ```
+
+- **PUT** `http://localhost:9800/categories/id/:id`  
+  **Roles:** ADMIN, SUPPORT  
+  Update an existing category by ID.
+
+  **Dataset (successful case):**  
+  - **Input:** Params `{ id: number }` + Body:
+    ```typescript
+    {
+      nameCategory?: string,
+      subtopicCategory?: string | null
+    }
+    ```
+  - **Output (CategoryDto):**
+    ```typescript
+    {
+      categoryId: number,
+      nameCategory: string,
+      subtopicCategory?: string | null
+    }
+    ```
+
+- **DELETE** `http://localhost:9800/categories/id/:id`  
+  **Roles:** ADMIN  
+  Permanently delete a category.
+
+  **Dataset (successful case):**  
+  - **Input:** Params `{ id: number }`  
+  - **Output:** `true` (boolean)
+
+---
+
