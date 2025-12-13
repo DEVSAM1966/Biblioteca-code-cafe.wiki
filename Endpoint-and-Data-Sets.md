@@ -199,3 +199,114 @@
       namePublisher?: string | null
     }]
     ```
+
+- **POST** `http://localhost:9800/books`  
+  **Roles:** ADMIN, SUPPORT  
+  Creation of a new book.
+
+  **Dataset (successful case):**  
+  - **Input (CreateBookDto):**
+    ```typescript
+    {
+      isbn: string
+      title: string
+      pages?: number
+      summary?: string
+      editionDate?: string
+      bookCover?: string
+      language?: string
+      authorId: number
+      categoryId: number
+      publisherId: number
+    }
+    ```
+  - **Output (BookPublicDto):**
+    ```typescript
+    {
+      isbn: string
+      title: string
+      pages?: number | null
+      summary?: string | null
+      editionDate?: string | null
+      bookCover?: string | null
+      language?: string | null
+      nameAuthor?: string | null
+      nameCategory?: string | null
+      subtopicCategory?: string | null
+      namePublisher?: string | null
+    }
+    ```
+
+- **PUT** `http://localhost:9800/books/isbn/:isbn`  
+  **Roles:** ADMIN, SUPPORT  
+  Update book data.
+
+  **Dataset (successful case):**  
+  - **Input:** Params `{ isbn: string }` + Body:
+    ```typescript
+    {
+      isbn?: string
+      title?: string
+      pages?: number | null
+      summary?: string | null
+      editionDate?: string | null
+      bookCover?: string | null
+      language?: string | null
+      authorId?: number | null
+      categoryId?: number | null
+      publisherId?: number | null
+    }
+    ```
+  - **Output (BookPublicDto):**
+    ```typescript
+    {
+      isbn: string
+      title: string
+      pages?: number | null
+      summary?: string | null
+      editionDate?: string | null
+      bookCover?: string | null
+      language?: string | null
+      nameAuthor?: string | null
+      nameCategory?: string | null
+      subtopicCategory?: string | null
+      namePublisher?: string | null
+    }
+    ```
+
+- **PUT** `http://localhost:9800/books/:isbn/files`  
+  **Roles:** ADMIN, SUPPORT  
+  Update files associated with a book.
+
+  **Dataset (successful case):**  
+  - **Input:** Parameter `{ isbn: string }` + Body:
+    ```typescript
+    {
+      bookCover?: string
+      bookFile?: string
+    }
+    ```
+  - **Output (BookPublicDto):**
+    ```typescript
+    {
+      isbn: string
+      title: string
+      pages?: number | null
+      summary?: string | null
+      editionDate?: string | null
+      bookCover?: string | null
+      language?: string | null
+      nameAuthor?: string | null
+      nameCategory?: string | null
+      subtopicCategory?: string | null
+      namePublisher?: string | null
+    }
+    ```
+
+- **DELETE** `http://localhost:9800/books/isbn/:isbn`  
+  **Roles:** ADMIN, SUPPORT  
+  Delete a book by ISBN.
+
+  **Dataset (successful case):**  
+  - **Input:** Parameter `{ isbn: string }`  
+  - **Output:** `true` (boolean)
