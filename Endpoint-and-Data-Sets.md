@@ -703,3 +703,476 @@
 
 ---
 
+## Users Endpoints and Roles
+
+### Summary of Endpoints and Permissions
+
+| Endpoint                   | USER | SUPPORT | ADMIN | Applied Validations                               |
+|----------------------------|------|---------|-------|---------------------------------------------------|
+| GET /users/id/:id          | ✔️   | ✔️      | ✔️    | UserIdParamDto (params)                           |
+| GET /users/                | ✖️   | ✔️      | ✔️    | —                                                 |
+| GET /users/name/:name      | ✖️   | ✔️      | ✔️    | UserNameDto (params)                              |
+| POST /users/               | ✖️   | ✖️      | ✔️    | CreateUserDto (body)                              |
+| PUT /users/id/:id          | ✖️   | ✔️      | ✔️    | UserIdParamDto (params), UpdateUserDto (body)     |
+| DELETE /users/id/:id       | ✖️   | ✖️      | ✔️    | UserIdParamDto (params)                           |
+| DELETE /users/drop/id/:id  | ✔️   | ✔️      | ✔️    | UserIdParamDto (params)                           |
+
+---
+
+### Private Routes for Registered Users (JWT token required)
+
+- **GET** `http://localhost:9800/users/id/:id`  
+  **Roles:** USER, SUPPORT, ADMIN  
+  Retrieve user information by ID.
+
+  **Dataset (successful case):**  
+  - **Input:** Params `{ id: number }`  
+  - **Output (DetailedUserDto):**
+    ```typescript
+    {
+      userId: number,
+      dni: string,
+      address: string | null,
+      city: string | null,
+      province: string | null,
+      postalCode: string | null,
+      country: string | null,
+      phone: string,
+      email: string,
+      registrationDate: string, // ISO without time
+      userDrop: boolean,
+      daysDisciplinary: number,
+      role: UserRole,
+      fullname: string
+    }
+    ```
+
+---
+
+### Private Routes for Library Staff
+
+- **GET** `http://localhost:9800/users/`  
+  **Roles:** SUPPORT, ADMIN  
+  Retrieve the complete list of users existing in the database.
+
+  **Dataset (successful case):**  
+  - **Input:** —  
+  - **Output (UserDto[]):**
+    ```typescript
+    [{
+      userId: number,
+      registrationDate: string, // ISO without time
+      userDrop: boolean,
+      role: UserRole,
+      fullname: string
+    }]
+    ```
+
+- **GET** `http://localhost:9800/users/name/:name`  
+  **Roles:** SUPPORT, ADMIN  
+  Retrieve user data by username.
+
+  **Dataset (successful case):**  
+  - **Input:** Params `{ username: string }`  
+  - **Output (DetailedUserDto[]):**
+    ```typescript
+    [{
+      userId: number,
+      dni: string,
+      address: string | null,
+      city: string | null,
+      province: string | null,
+      postalCode: string | null,
+      country: string | null,
+      phone: string,
+      email: string,
+      registrationDate: string, // ISO without time
+      userDrop: boolean,
+      daysDisciplinary: number,
+      role: UserRole,
+      fullname: string
+    }]
+    ```
+
+- **POST** `http://localhost:9800/users/`  
+  **Roles:** ADMIN  
+  Create a new user.
+
+  **Dataset (successful case):**  
+  - **Input (CreateUserDto):**
+    ```typescript
+    {
+      dni: string,
+      address?: string,
+      city?: string,
+      province?: string,
+      postalCode?: string,
+      country?: string,
+      phone: string,
+      email: string,
+      password: string,
+      fullname: string,
+      role: UserRole,
+      daysDisciplinary?: number
+    }
+    ```
+  - **Output (DetailedUserDto):**
+    ```typescript
+    {
+      userId: number,
+      dni: string,
+      address: string | null,
+      city: string | null,
+      province: string | null,
+      postalCode: string | null,
+      country: string | null,
+      phone: string,
+      email: string,
+      registrationDate: string, // ISO without time
+      userDrop: boolean,
+      daysDisciplinary: number,
+      role: UserRole,
+      fullname: string
+    }
+    ```
+
+- **PUT** `http://localhost:9800/users/id/:id`  
+  **Roles:** SUPPORT, ADMIN  
+  Update user data by ID.
+
+  **Dataset (successful case):**  
+  - **Input:** Params `{ id: number }` + Body:
+    ```typescript
+    {
+      dni?: string,
+      address?: string,
+      city?: string,
+      province?: string,
+      postalCode?: string,
+      country?: string,
+      phone?: string,
+      email?: string,
+      password?: string,
+      fullname?: string,
+      userDrop?: boolean,
+      role?: UserRole,
+      daysDisciplinary?: number
+    }
+    ```
+  - **Output (DetailedUserDto):**
+    ```typescript
+    {
+      userId: number,
+      dni: string,
+      address: string | null,
+      city: string | null,
+      province: string | null,
+      postalCode: string | null,
+      country: string | null,
+      phone: string,
+      email: string,
+      registrationDate: string, // ISO without time
+      userDrop: boolean,
+      daysDisciplinary: number,
+      role: UserRole,
+      fullname: string
+    }
+    ```
+
+- **DELETE** `http://localhost:9800/users/drop/id/:id`  
+  **Roles:** ADMIN, SUPPORT, USER  
+  Logical deletion of a user.
+
+  **Dataset (successful case):**  
+  - **Input:** Params `{ id: number }`  
+  - **Output:** `true` (boolean)
+
+- **DELETE** `http://localhost:9800/users/id/:id`  
+  **Roles:** ADMIN, SUPPORT, USER  
+  Physical deletion of a user.
+
+  **Dataset (successful case):**  
+  - **Input:** Params `{ id: number }`  
+  - **Output:** `true` (boolean)
+
+---
+
+## Loans Endpoints and Roles
+
+### Summary of Endpoints and Permissions
+
+| Endpoint                 | USER | SUPPORT | ADMIN | Applied Validations                               |
+|--------------------------|------|---------|-------|---------------------------------------------------|
+| GET /loans/id/:id        | ✔️   | ✔️      | ✔️    | LoanIdParamDto (params)                           |
+| GET /loans/              | ✔️   | ✔️      | ✔️    | —                                                 |
+| GET /loans/user/:userId  | ✖️   | ✔️      | ✔️    | LoanUserIdDto (params)                            |
+| GET /loans/isbn/:isbn    | ✖️   | ✔️      | ✔️    | LoanIsbnDto (params)                              |
+| POST /loans/             | ✔️   | ✔️      | ✔️    | CreateLoanDto (body)                              |
+| PUT /loans/id/:id        | ✖️   | ✔️      | ✔️    | LoanIdParamDto (params), UpdateLoanDto (body)     |
+| DELETE /loans/id/:id     | ✖️   | ✔️      | ✔️    | LoanIdParamDto (params)                           |
+
+---
+
+### Private Routes for Registered Users (JWT token required)
+
+- **GET** `http://localhost:9800/loans/id/:id`  
+  **Roles:** USER, SUPPORT, ADMIN  
+  Retrieve information about a specific loan by its ID.
+
+  **Dataset (successful case):**  
+  - **Input:** Params `{ id: number }`  
+  - **Output (LoanDto):**
+    ```typescript
+    {
+      loanId: number,
+      userId: number,
+      isbn: string,
+      loanDate: string, // ISO 8601
+      returnDate: string | null,
+      status: string
+    }
+    ```
+
+- **GET** `http://localhost:9800/loans/`  
+  **Roles:** USER, SUPPORT, ADMIN  
+  Retrieve the list of loans existing in the database.
+
+  **Dataset (successful case):**  
+  - **Input:** —  
+  - **Output (LoanDto[]):**
+    ```typescript
+    [{
+      loanId: number,
+      userId: number,
+      isbn: string,
+      loanDate: string,
+      returnDate: string | null,
+      status: string
+    }]
+    ```
+
+- **GET** `http://localhost:9800/loans/user/:userId`  
+  **Roles:** SUPPORT, ADMIN  
+  Retrieve loans of a specific user by userId.
+
+  **Dataset (successful case):**  
+  - **Input:** Params `{ userId: number }`  
+  - **Output (LoanDto[]):**
+    ```typescript
+    [{
+      loanId: number,
+      userId: number,
+      isbn: string,
+      loanDate: string,
+      returnDate: string | null,
+      status: string
+    }]
+    ```
+
+- **GET** `http://localhost:9800/loans/isbn/:isbn`  
+  **Roles:** SUPPORT, ADMIN  
+  Retrieve loans by ISBN.
+
+  **Dataset (successful case):**  
+  - **Input:** Params `{ isbn: string }`  
+  - **Output (LoanDto[]):**
+    ```typescript
+    [{
+      loanId: number,
+      userId: number,
+      isbn: string,
+      loanDate: string,
+      returnDate: string | null,
+      status: string
+    }]
+    ```
+
+- **POST** `http://localhost:9800/loans/`  
+  **Roles:** USER, SUPPORT, ADMIN  
+  Create a new loan.
+
+  **Dataset (successful case):**  
+  - **Input (CreateLoanDto):**
+    ```typescript
+    {
+      userId: number,
+      isbn: string,
+      loanDate: string, // ISO
+      returnDate?: string // ISO
+    }
+    ```
+  - **Output (LoanDto):**
+    ```typescript
+    {
+      loanId: number,
+      userId: number,
+      isbn: string,
+      loanDate: string,
+      returnDate: string | null,
+      status: string
+    }
+    ```
+
+---
+
+### Private Routes for Library Staff
+
+- **PUT** `http://localhost:9800/loans/id/:id`  
+  **Roles:** SUPPORT, ADMIN  
+  Update an existing loan.
+
+  **Dataset (successful case):**  
+  - **Input:** Params `{ id: number }` + Body:
+    ```typescript
+    {
+      returnDate?: string, // ISO
+      status?: string
+    }
+    ```
+  - **Output (LoanDto):**
+    ```typescript
+    {
+      loanId: number,
+      userId: number,
+      isbn: string,
+      loanDate: string,
+      returnDate: string | null,
+      status: string
+    }
+    ```
+
+- **DELETE** `http://localhost:9800/loans/id/:id`  
+  **Roles:** SUPPORT, ADMIN  
+  Delete a loan.
+
+  **Dataset (successful case):**  
+  - **Input:** Params `{ id: number }`  
+  - **Output:** `true` (boolean)
+
+---
+
+## Histories Endpoints and Roles
+
+### Summary of Endpoints and Permissions
+
+| Endpoint                   | USER | SUPPORT | ADMIN | Applied Validations                               |
+|----------------------------|------|---------|-------|---------------------------------------------------|
+| GET /histories/id/:id      | ✔️   | ✔️      | ✔️    | HistoryIdParamDto (params)                        |
+| GET /histories/            | ✔️   | ✔️      | ✔️    | —                                                 |
+| GET /histories/loan/:loanId| ✔️   | ✔️      | ✔️    | HistoryLoanIdParamDto (params)                    |
+| POST /histories/           | ✖️   | ✔️      | ✔️    | CreateHistoryDto (body)                           |
+| PUT /histories/id/:id      | ✖️   | ✔️      | ✔️    | HistoryIdParamDto (params), UpdateHistoryDto (body) |
+| DELETE /histories/id/:id   | ✖️   | ✔️      | ✔️    | HistoryIdParamDto (params)                        |
+
+---
+
+### Private Routes for Registered Users (JWT token required)
+
+- **GET** `http://localhost:9800/histories/id/:id`  
+  **Roles:** USER, SUPPORT, ADMIN  
+  Retrieve information about a specific history by its ID.
+
+  **Dataset (successful case):**  
+  - **Input:** Params `{ id: number }`  
+  - **Output (HistoryDto):**
+    ```typescript
+    {
+      historyId: number,
+      loanId: number | null,
+      dateFeedback: string | null, // ISO 8601
+      feedback: string | null
+    }
+    ```
+
+- **GET** `http://localhost:9800/histories/`  
+  **Roles:** USER, SUPPORT, ADMIN  
+  Retrieve the list of histories existing in the database.
+
+  **Dataset (successful case):**  
+  - **Input:** —  
+  - **Output (HistoryDto[]):**
+    ```typescript
+    [{
+      historyId: number,
+      loanId: number | null,
+      dateFeedback: string | null,
+      feedback: string | null
+    }]
+    ```
+
+- **GET** `http://localhost:9800/histories/loan/:loanId`  
+  **Roles:** USER, SUPPORT, ADMIN  
+  Retrieve histories linked to a specific loan by loanId.
+
+  **Dataset (successful case):**  
+  - **Input:** Params `{ loanId: number }`  
+  - **Output (HistoryDto[]):**
+    ```typescript
+    [{
+      historyId: number,
+      loanId: number,
+      dateFeedback: string | null,
+      feedback: string | null
+    }]
+    ```
+
+---
+
+### Private Routes for Library Staff
+
+- **POST** `http://localhost:9800/histories/`  
+  **Roles:** SUPPORT, ADMIN  
+  Create a new history.
+
+  **Dataset (successful case):**  
+  - **Input (CreateHistoryDto):**
+    ```typescript
+    {
+      loanId?: number,
+      dateFeedback?: string, // ISO
+      feedback?: string
+    }
+    ```
+  - **Output (HistoryDto):**
+    ```typescript
+    {
+      historyId: number,
+      loanId: number | null,
+      dateFeedback: string | null,
+      feedback: string | null
+    }
+    ```
+
+- **PUT** `http://localhost:9800/histories/id/:id`  
+  **Roles:** SUPPORT, ADMIN  
+  Update an existing history by ID.
+
+  **Dataset (successful case):**  
+  - **Input:** Params `{ id: number }` + Body:
+    ```typescript
+    {
+      loanId?: number,
+      dateFeedback?: string, // ISO
+      feedback?: string
+    }
+    ```
+  - **Output (HistoryDto):**
+    ```typescript
+    {
+      historyId: number,
+      loanId: number | null,
+      dateFeedback: string | null,
+      feedback: string | null
+    }
+    ```
+
+- **DELETE** `http://localhost:9800/histories/id/:id`  
+  **Roles:** SUPPORT, ADMIN  
+  Delete a history.
+
+  **Dataset (successful case):**  
+  - **Input:** Params `{ id: number }`  
+  - **Output:** `true` (boolean)
+
+---
+
