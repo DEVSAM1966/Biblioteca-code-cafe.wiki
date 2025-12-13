@@ -18,3 +18,184 @@
 | PUT /books/isbn/:isbn        | ✖️   | ✔️      | ✔️    | BookIsbnParamDto (params), UpdateBookDto (body)       |
 | PUT /books/:isbn/files       | ✖️   | ✔️      | ✔️    | BookIsbnParamDto (params), file upload middleware     |
 | DELETE /books/isbn/:isbn     | ✖️   | ✖️      | ✔️    | BookIsbnParamDto                                      |
+
+### Public Routes Free of Authentication (access without authorization or roles)
+
+- **GET** `http://localhost:9800/books/public`  
+  Returns a list of all books, showing ISBN, title, author, and cover.  
+  Pagination support was added (page, limit) along with optional filters (authorId, categoryId).
+
+  **Dataset (successful case):**  
+  - **Input:** —  
+  - **Output (BookPublicDto[]):**
+    ```typescript
+    {
+      isbn: string
+      title: string
+      pages?: number | null
+      summary?: string | null
+      editionDate?: string | null
+      bookCover?: string | null
+      language?: string | null
+      nameAuthor?: string | null
+      nameCategory?: string | null
+      subtopicCategory?: string | null
+      namePublisher?: string | null
+    }
+    ```
+
+- **GET** `http://localhost:9800/books/public/isbn/:isbn`  
+  Retrieves a specific book by its ISBN, showing all book details including the cover.  
+  Does not return the file containing the book content.
+
+  **Dataset (successful case):**  
+  - **Input:** Parameter `{ isbn: string }`  
+  - **Output (BookPublicIsbnDto):**
+    ```typescript
+    {
+      isbn: string
+      title: string
+      pages?: number | null
+      summary?: string | null
+      editionDate?: string | null
+      bookCover?: string | null
+      language?: string | null
+      nameAuthor?: string | null
+      authors?: string | null
+      nameCategory?: string | null
+      subtopicCategory?: string | null
+      namePublisher?: string | null
+    }
+    ```
+### Private Routes for Registered Users (JWT token required)
+
+- **GET** `http://localhost:9800/books/private`  
+  **Roles:** ADMIN, SUPPORT, USER  
+  Returns a list of all books, showing ISBN, title, author, and cover.  
+  Pagination support was added (page, limit) along with optional filters (authorId, categoryId).
+
+  **Dataset (successful case):**  
+  - **Input:** —  
+  - **Output (BookPublicDto[]):**
+    ```typescript
+    {
+      isbn: string
+      title: string
+      pages?: number | null
+      summary?: string | null
+      editionDate?: string | null
+      bookCover?: string | null
+      language?: string | null
+      nameAuthor?: string | null
+      nameCategory?: string | null
+      subtopicCategory?: string | null
+      namePublisher?: string | null
+    }
+    ```
+
+- **GET** `http://localhost:9800/books/private/isbn/:isbn`  
+  **Roles:** ADMIN, SUPPORT, USER  
+  Retrieves a specific book by its ISBN, showing all book details including the cover.  
+  Does not return the file containing the book content.
+
+  **Dataset (successful case):**  
+  - **Input:** Parameter `{ isbn: string }`  
+  - **Output (BookPublicIsbnDto):**
+    ```typescript
+    {
+      isbn: string
+      title: string
+      pages?: number | null
+      summary?: string | null
+      editionDate?: string | null
+      bookCover?: string | null
+      language?: string | null
+      nameAuthor?: string | null
+      authors?: string | null
+      nameCategory?: string | null
+      subtopicCategory?: string | null
+      namePublisher?: string | null
+    }
+    ```
+
+- **GET** `http://localhost:9800/books/private/file/:isbn`  
+  **Roles:** ADMIN, SUPPORT, USER  
+  Access to the private file associated with the book content.
+
+  **Dataset (successful case):**  
+  - **Input:** Parameter `{ isbn: string }`  
+  - **Output:** Book file (`bookFile`) associated with the requested ISBN.
+
+---
+
+## Private Administrative Routes (CRUD, JWT token required)
+
+- **GET** `http://localhost:9800/books`  
+  **Roles:** ADMIN, SUPPORT  
+  Returns a list of all books, showing all data including cover and book file paths (but not the content).
+
+  **Dataset (successful case):**  
+  - **Input:** —  
+  - **Output (BookPublicDto[]):**
+    ```typescript
+    [{
+      isbn: string
+      title: string
+      pages?: number | null
+      summary?: string | null
+      editionDate?: string | null
+      bookCover?: string | null
+      language?: string | null
+      nameAuthor?: string | null
+      nameCategory?: string | null
+      subtopicCategory?: string | null
+      namePublisher?: string | null
+    }]
+    ```
+
+- **GET** `http://localhost:9800/books/isbn/:isbn`  
+  **Roles:** ADMIN, SUPPORT  
+  Retrieves a book by its ISBN, showing all data including cover and book file paths (but not the content).
+
+  **Dataset (successful case):**  
+  - **Input:** Params `{ isbn: string }`  
+  - **Output (BookPublicIsbnDto):**
+    ```typescript
+    {
+      isbn: string
+      title: string
+      pages?: number | null
+      summary?: string | null
+      editionDate?: string | null
+      bookCover?: string | null
+      language?: string | null
+      nameAuthor?: string | null
+      authors?: string | null
+      nameCategory?: string | null
+      subtopicCategory?: string | null
+      namePublisher?: string | null
+    }
+    ```
+
+- **GET** `http://localhost:9800/books/title/:name`  
+  **Roles:** ADMIN, SUPPORT  
+  Retrieves books by title, showing all data including cover and book file paths (but not the content).
+
+  **Dataset (successful case):**  
+  - **Input:** Parameter `{ name: string }`  
+  - **Output (BookPublicDto[]):**
+    ```typescript
+    [{
+      isbn: string
+      title: string
+      pages?: number | null
+      summary?: string | null
+      editionDate?: string | null
+      bookCover?: string | null
+      language?: string | null
+      nameAuthor?: string | null
+      nameCategory?: string | null
+      subtopicCategory?: string | null
+      namePublisher?: string | null
+    }]
+    ```
