@@ -294,3 +294,13 @@ CREATE TABLE histories (
 - The `notes` field in **publishers** allows recording states such as *“publisher disappeared”* without deleting the record.
 
 ---
+
+# Docker Container Construction
+
+At this point we detail how to build the Docker container that will host the **MySQL engine**, the schema, DML, and dataset.
+
+---
+
+## File Structure
+
+/biblioteca-code-cafe/ ├── docker-compose.yml └── init.sql
