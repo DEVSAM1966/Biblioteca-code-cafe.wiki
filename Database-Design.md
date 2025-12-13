@@ -220,7 +220,7 @@ CREATE TABLE books (
     title VARCHAR(55) NOT NULL,
     pages INT,
     summary VARCHAR(255),
-    edition_date VARCHAR(10),
+    edition_date datetime(3),
     book_cover VARCHAR(255),
     book_file VARCHAR(255),
     language VARCHAR(20),
@@ -251,7 +251,7 @@ CREATE TABLE users (
     phone VARCHAR(16),
     email VARCHAR(120),
     password VARCHAR(25),
-    registration_date DATE,
+    registration_date datetime(3),
     user_drop BOOLEAN DEFAULT TRUE,
     days_disciplinary INT DEFAULT 0,
     rol VARCHAR(20)
@@ -336,5 +336,5 @@ When paying attention to how certain entities and fields of the **biblio_code_ca
   The responsibility of correct input lies with the person entering the data (the primary category may appear repeated across multiple entries).  
   The purpose, as always, is to avoid complexity in the application design.
 
-- **Pending tasks**  
-  Files still need to be created and tested to ensure everything works correctly, which may imply last-minute changes.
+- **Dateset**  
+  A dataset was generated from the application itself under Prisma (seed.ts file).
