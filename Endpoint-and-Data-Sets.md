@@ -310,3 +310,113 @@
   **Dataset (successful case):**  
   - **Input:** Parameter `{ isbn: string }`  
   - **Output:** `true` (boolean)
+
+
+## Authors Endpoints and Roles
+
+### Summary of Endpoints and Permissions
+
+| Endpoint              | USER | SUPPORT | ADMIN | Applied Validations                          |
+|-----------------------|------|---------|-------|----------------------------------------------|
+| GET /authors/id/:id   | ✔️   | ✔️      | ✔️    | AuthorIdParamDto (params)                    |
+| GET /authors/name/:name| ✔️  | ✔️      | ✔️    | AuthorNameDto (params)                       |
+| GET /authors/         | ✔️   | ✔️      | ✔️    | —                                            |
+| POST /authors/        | ✖️   | ✔️      | ✔️    | CreateAuthorDto (body)                       |
+| PUT /authors/id/:id   | ✖️   | ✔️      | ✔️    | AuthorIdParamDto (params), UpdateAuthorDto (body) |
+| DELETE /authors/id/:id| ✖️   | ✖️      | ✔️    | AuthorIdParamDto (params)                    |
+
+---
+
+### Private Routes for Registered Users (JWT token required)
+
+- **GET** `http://localhost:9800/authors/id/:id`  
+  **Roles:** ADMIN, SUPPORT, USER  
+  Retrieve author data by ID.
+
+  **Dataset (successful case):**  
+  - **Input:** Parameter `{ id: number }`  
+  - **Output (AuthorDto):**
+    ```typescript
+    {
+      authorId: number,
+      nameAuthor: string
+    }
+    ```
+
+- **GET** `http://localhost:9800/authors/name/:name`  
+  **Roles:** ADMIN, SUPPORT, USER  
+  Retrieve author data by name (multiple results may appear depending on the supplied string).
+
+  **Dataset (successful case):**  
+  - **Input:** Parameter `{ name: string }`  
+  - **Output (AuthorDto):**
+    ```typescript
+    {
+      authorId: number,
+      nameAuthor: string
+    }
+    ```
+
+- **GET** `http://localhost:9800/authors/`  
+  **Roles:** ADMIN, SUPPORT, USER  
+  List all authors existing in the database.
+
+  **Dataset (successful case):**  
+  - **Input:** —  
+  - **Output (AuthorDto):**
+    ```typescript
+    {
+      authorId: number,
+      nameAuthor: string
+    }
+    ```
+
+---
+
+### Private Routes for Library Staff
+
+- **POST** `http://localhost:9800/authors/`  
+  **Roles:** ADMIN, SUPPORT  
+  Create a new author.
+
+  **Dataset (successful case):**  
+  - **Input (CreateAuthorDto):**
+    ```typescript
+    {
+      nameAuthor: string
+    }
+    ```
+  - **Output (AuthorDto):**
+    ```typescript
+    {
+      authorId: number,
+      nameAuthor: string
+    }
+    ```
+
+- **PUT** `http://localhost:9800/authors/id/:id`  
+  **Roles:** ADMIN, SUPPORT  
+  Update author data by ID.
+
+  **Dataset (successful case):**  
+  - **Input:** Parameter `{ id: number }` + Body:
+    ```typescript
+    {
+      nameAuthor?: string
+    }
+    ```
+  - **Output (AuthorDto):**
+    ```typescript
+    {
+      authorId: number,
+      nameAuthor: string
+    }
+    ```
+
+- **DELETE** `http://localhost:9800/authors/id/:id`  
+  **Roles:** ADMIN  
+  Delete an author by ID.
+
+  **Dataset (successful case):**  
+  - **Input:** Parameter `{ id: number }`  
+  - **Output:** `true` (boolean)
