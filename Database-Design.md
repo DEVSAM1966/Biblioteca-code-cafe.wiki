@@ -302,9 +302,10 @@ At this point we detail how to build the Docker container that will host the **M
 
 ## File Structure
 
-/biblioteca-code-cafe/ 
-├── docker-compose.yml 
+/biblioteca-code-cafe/
+├── docker-compose.yml
 └── init.sql
+
 
 # Activating the Docker Container
 
