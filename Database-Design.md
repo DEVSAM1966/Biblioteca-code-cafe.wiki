@@ -144,3 +144,153 @@ Below we present the relationships that exist among the entities that form the s
   </tr>
 </table>
 
+# Review of Cascade Actions
+
+## Relationships
+
+| Relationship                                | DELETE   | UPDATE   | Logical Justification                                                                 |
+|---------------------------------------------|----------|----------|---------------------------------------------------------------------------------------|
+| books.publisher_id → publishers.publisher_id| RESTRICT | CASCADE  | A publisher must not be deleted if there are associated books. If the ID is corrected, it should be updated in cascade. |
+| books.author_id → authors.author_id         | RESTRICT | CASCADE  | Same as with the publisher: the author may pass away, but their work remains.          |
+| books.category_id → categories.category_id  | RESTRICT | CASCADE  | Categories may be reorganized, but must not be deleted if there are associated books.  |
+| loans.user_id → users.user_id               | RESTRICT | CASCADE  | The user may become inactive (`user_drop = false`), but must not be deleted if there are historical loans. |
+| loans.isbn → books.isbn                     | RESTRICT | CASCADE  | A book must not be deleted if there are registered loans.                              |
+| histories.loan_id → loans.loan_id           | CASCADE  | CASCADE  | Reasonable here: if a loan is deleted, its review can also be deleted.                 |
+
+---
+
+## Final Recommendation
+
+- Avoid **ON DELETE CASCADE** in all main entities (publishers, authors, books, users, categories).  
+- Use **ON DELETE RESTRICT** to preserve documentary integrity.  
+- Apply **ON UPDATE CASCADE** in all foreign key relationships, to allow corrections without breaking links.  
+- Record states such as *inactive*, *disappeared*, *reorganized* in fields like `notes` or `user_drop`, instead of deleting.
+
+---
+
+# DML Details of the Schema: BIBLIO_CODE_CAFE
+
+We now move on to the details of the schema construction, entities, and cascade action policies.
+
+---
+
+## Schema Creation
+
+```sql
+CREATE DATABASE IF NOT EXISTS biblio_code_cafe;
+USE biblio_code_cafe;
+```
+
+## Table: authors
+```sql
+CREATE TABLE authors (
+    author_id INT AUTO_INCREMENT PRIMARY KEY,
+    name_author VARCHAR(100) UNIQUE NOT NULL
+);
+```
+
+## Table: publishers
+```sql
+CREATE TABLE publishers (
+    publisher_id INT PRIMARY KEY,
+    name_publisher VARCHAR(100) NOT NULL,
+    address VARCHAR(100),
+    city VARCHAR(40),
+    province VARCHAR(30),
+    postal_code VARCHAR(20),
+    country VARCHAR(30),
+    phone VARCHAR(16),
+    notes VARCHAR(255)
+);
+```
+
+## Table: categories
+```sql
+CREATE TABLE categories (
+    category_id INT AUTO_INCREMENT PRIMARY KEY,
+    name_category VARCHAR(30) NOT NULL,
+    subtopic_category VARCHAR(30)
+);
+```
+
+## Table: books
+```sql
+CREATE TABLE books (
+    isbn VARCHAR(13) PRIMARY KEY,
+    title VARCHAR(55) NOT NULL,
+    pages INT,
+    summary VARCHAR(255),
+    edition_date VARCHAR(10),
+    book_cover VARCHAR(255),
+    book_file VARCHAR(255),
+    language VARCHAR(20),
+    authors VARCHAR(100),
+    author_id INT,
+    publisher_id INT,
+    category_id INT,
+    FOREIGN KEY (author_id) REFERENCES authors(author_id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    FOREIGN KEY (publisher_id) REFERENCES publishers(publisher_id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    FOREIGN KEY (category_id) REFERENCES categories(category_id)
+        ON DELETE RESTRICT ON UPDATE CASCADE
+);
+```
+
+## Table: users
+```sql
+CREATE TABLE users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    fullname VARCHAR(100) NOT NULL,
+    dni VARCHAR(20) UNIQUE,
+    address VARCHAR(100),
+    city VARCHAR(40),
+    province VARCHAR(30),
+    postal_code VARCHAR(20),
+    country VARCHAR(30),
+    phone VARCHAR(16),
+    email VARCHAR(120),
+    password VARCHAR(25),
+    registration_date DATE,
+    user_drop BOOLEAN DEFAULT TRUE,
+    days_disciplinary INT DEFAULT 0,
+    rol VARCHAR(20)
+);
+```
+
+## Table: loans
+```sql
+CREATE TABLE loans (
+    loan_id INT AUTO_INCREMENT PRIMARY KEY,
+    loan_date DATE,
+    return_date DATE,
+    user_id INT,
+    isbn VARCHAR(13),
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    FOREIGN KEY (isbn) REFERENCES books(isbn)
+        ON DELETE RESTRICT ON UPDATE CASCADE
+);
+```
+
+## Table: histories
+```sql
+CREATE TABLE histories (
+    history_id INT AUTO_INCREMENT PRIMARY KEY,
+    loan_id INT,
+    date_feedback DATE,
+    feedback VARCHAR(255),
+    FOREIGN KEY (loan_id) REFERENCES loans(loan_id)
+        ON DELETE CASCADE ON UPDATE CASCADE
+);
+```
+---
+
+## Logical Observations
+
+- All main foreign keys use **ON DELETE RESTRICT** to preserve documentary integrity.  
+- **ON UPDATE CASCADE** is applied to all relationships to facilitate corrections without breaking links.  
+- The **histories** table is the only one with **ON DELETE CASCADE**, since its existence depends directly on loans.  
+- The `notes` field in **publishers** allows recording states such as *“publisher disappeared”* without deleting the record.
+
+---
